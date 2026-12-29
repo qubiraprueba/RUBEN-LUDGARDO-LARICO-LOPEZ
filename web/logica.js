@@ -3,7 +3,7 @@
 // (google/apps-script.gs): así los celulares de los invitados no quedan a la vista de nadie.
 var CONFIG = {
   fecha: '2027-01-10T11:30:00-05:00',
-  musica: '/a/perfect.mp3',
+  musica: '/a/perfect-completa.m4a',
   // ▼▼ Pegar aquí la URL que da Google al implementar el Apps Script (termina en /exec) ▼▼
   api: 'https://script.google.com/macros/s/AKfycbyuc8rsQX58QfuW_p6xi7eGaQDaSyWMZ7eDFwRc8Mp3MDn71WOtc3uq_UyMxjb_NjsIfA/exec'
 };
@@ -17,17 +17,27 @@ function idDelEnlace() {
   } catch (e) { return null; }
 }
 
+// «Añadir al calendario»: en iPhone, iPad y Mac se abre el archivo del evento; en los demás, Google Calendar.
+var EVENTO = (function () {
+  var apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  if (apple) return { url: '/bodas-de-papel.ics', destino: '_self' };
+  var q = { action: 'TEMPLATE', text: 'Bodas de Papel · Rubén & Regina', dates: '20270110T113000/20270110T220000', ctz: 'America/Lima',
+    location: 'Iglesia San Antonio Abad, Calle San Antonio 346, Miraflores, Arequipa',
+    details: '11:30 a. m. Ceremonia religiosa: Iglesia San Antonio Abad, Calle San Antonio 346, Miraflores, Arequipa.\n2:00 p. m. Recepción: Local de Eventos Inka Palace, Calle Puno 200.' };
+  return { url: 'https://calendar.google.com/calendar/render?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&'), destino: '_blank' };
+})();
+
 function mandar(datos) {
   // text/plain evita la consulta previa (CORS) que Apps Script no responde.
   return fetch(CONFIG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(datos) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) { if (!j.ok) throw new Error(j.error || 'sin guardar'); return j; });
+    .then(function (j) { if (!j.ok && j.error !== 'ya respondido') throw new Error(j.error || 'sin guardar'); return j; });
 }
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { puerta: 'cerrada', regalo: '', avisoRegalo: '', copiado: '', asiste: 'si', cuantos: null, invitado: null, cargado: false, hojaError: false, enviado: false, error: false, sonando: false, qId: idDelEnlace() };
+    this.state = { puerta: 'cerrada', regalo: '', regaloGuardado: '', ventana: '', avisoRegalo: '', copiado: '', asiste: 'si', cuantos: null, invitado: null, cargado: false, hojaError: false, enviado: false, error: false, sonando: false, qId: idDelEnlace() };
   }
   componentDidMount() {
     this.t = setInterval(() => this.forceUpdate(), 1000);
@@ -45,9 +55,20 @@ class Component extends DCLogic {
       });
     }, 1000);
     this.cargar();
+    // El resto de la invitación se arma detrás de la portada, antes de tocar el lazo: así no se congela con la música sonando.
+    setTimeout(() => this.setState({ montado: true }), 700);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('popstate', () => this.cerrarRegalo());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.state.ventana === 'abierta') history.back(); });
     // Música: suena con el primer toque en cualquier parte (los navegadores no dejan antes) y solo una vez.
     const a = new Audio();
-    a.src = CONFIG.musica; a.loop = false; a.preload = 'auto'; a.volume = 0.8;
+    a.loop = false; a.preload = 'auto'; a.volume = 0.8; a.src = CONFIG.musica;
+    // La canción se baja entera mientras se ve la portada y suena desde la memoria: así no se entrecorta con mala señal.
+    // Si tocan el lazo antes de que termine de bajar, suena directo de internet.
+    fetch(CONFIG.musica).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => {
+      if (!a.paused || a.currentTime > 0 || this.yaInicio) return;
+      a.src = URL.createObjectURL(new Blob([b], { type: 'audio/mp4' }));
+    }).catch(() => {});
     a.addEventListener('play', () => this.setState({ sonando: true }));
     a.addEventListener('pause', () => this.setState({ sonando: false }));
     a.addEventListener('ended', () => { this.termino = true; this.setState({ sonando: false, termino: true }); });
@@ -76,14 +97,17 @@ class Component extends DCLogic {
         if (!j.ok) { this.setState({ cargado: true, invitado: null }); return; }
         const total = Math.max(1, Number(j.total) || 1);
         const cambio = { cargado: true, hojaError: false, invitado: { id: String(j.id), nombre: String(j.nombre), total }, cuantos: total, regalo: j.regalo || '' };
-        // Si ya respondió antes, muestra su respuesta (y deja modificarla).
-        const conf = String(j.confirmacion || '');
-        if (/^confirmad/i.test(conf)) Object.assign(cambio, { enviado: true, asiste: 'si', cuantos: parseInt((conf.match(/\d+/) || [])[0], 10) || total });
-        else if (/^no\b/i.test(conf)) Object.assign(cambio, { enviado: true, asiste: 'no' });
+        cambio.regaloGuardado = cambio.regalo;
+        Object.assign(cambio, this.leerRespuesta(j.confirmacion, total)); // si ya respondió, se muestra su respuesta y no se puede cambiar
         this.setState(cambio);
         this.marcarApertura();
       })
       .catch(() => this.setState({ cargado: true, hojaError: true }));
+  }
+  leerRespuesta(texto, total) {
+    const conf = String(texto || '').trim();
+    if (/^confirmad/i.test(conf)) return { enviado: true, asiste: 'si', cuantos: parseInt((conf.match(/\d+/) || [])[0], 10) || total };
+    return /^no\b/i.test(conf) ? { enviado: true, asiste: 'no' } : {};
   }
   // La hoja anota la apertura cuando el invitado ya desató el lazo (y su nombre ya cargó).
   marcarApertura() {
@@ -92,16 +116,30 @@ class Component extends DCLogic {
     this.yaMarco = true;
     mandar({ tipo: 'apertura', id: inv.id }).catch(() => {});
   }
-  elegirRegalo(nombre) {
-    const inv = this.state.invitado, antes = this.state.regalo;
-    if (!inv) return;
-    const nuevo = antes === nombre ? '' : nombre;
-    const turno = this.turnoRegalo = (this.turnoRegalo || 0) + 1;
-    this.setState({ regalo: nuevo, avisoRegalo: '' });
-    // En fila: si toca dos seguidos, la hoja se queda con el último.
-    this.colaRegalo = (this.colaRegalo || Promise.resolve()).then(() => mandar({ tipo: 'regalo', id: inv.id, regalo: nuevo }))
-      .then(() => { if (turno === this.turnoRegalo) this.setState({ avisoRegalo: nuevo ? '¡Muchas gracias por tu cariño!' : '' }); })
-      .catch(() => { if (turno === this.turnoRegalo) this.setState({ regalo: antes, avisoRegalo: 'No se pudo guardar. Inténtalo otra vez.' }); });
+  // El regalo se envía una sola vez; la hoja también lo controla.
+  enviarRegalo() {
+    const inv = this.state.invitado, elegido = this.state.regalo;
+    if (!inv || !elegido || this.state.regaloGuardado || this.state.enviandoRegalo) return;
+    this.setState({ enviandoRegalo: true, avisoRegalo: '' });
+    mandar({ tipo: 'regalo', id: inv.id, regalo: elegido })
+      .then((j) => { const r = j.regalo || elegido; this.setState({ enviandoRegalo: false, regalo: r, regaloGuardado: r }); })
+      .catch(() => this.setState({ enviandoRegalo: false, avisoRegalo: 'No se pudo guardar. Inténtalo otra vez.' }));
+  }
+  abrirRegalo(boton) {
+    if (this.state.ventana) return;
+    this.botonRegalo = boton;
+    this.setState({ ventana: 'abriendo' });
+    setTimeout(() => {
+      this.setState({ ventana: 'abierta' });
+      document.documentElement.style.overflow = 'hidden';
+      history.pushState({ regalo: 1 }, ''); // el botón «atrás» del celular cierra la ventana, no la invitación
+    }, 650);
+  }
+  cerrarRegalo() {
+    if (this.state.ventana !== 'abierta') return;
+    this.setState({ ventana: '' });
+    document.documentElement.style.overflow = '';
+    if (this.botonRegalo) this.botonRegalo.focus({ preventScroll: true });
   }
   copiar(cual, texto) {
     const listo = (ok) => { this.setState({ copiado: ok ? cual : 'error-' + cual }); clearTimeout(this.tCopia); this.tCopia = setTimeout(() => this.setState({ copiado: '' }), 2500); };
@@ -173,7 +211,7 @@ class Component extends DCLogic {
     const esSi = s.asiste === 'si';
     const regalos = [['BCP', 'Depósito BCP'], ['Yape', 'Yape'], ['Sobre', 'Lluvia de sobres']].map(([nombre, valor]) => {
       const on = s.regalo === valor;
-      return { nombre: on ? nombre + ' ✓' : nombre, marcado: on ? 'true' : 'false', estilo: opt(on), pick: () => this.elegirRegalo(valor) };
+      return { nombre: on ? nombre + ' ✓' : nombre, marcado: on ? 'true' : 'false', estilo: opt(on), pick: () => { if (!s.enviandoRegalo) this.setState({ regalo: valor, avisoRegalo: '' }); } };
     });
     const textoCopia = (cual, normal) => s.copiado === cual ? 'COPIADO ✓' : s.copiado === 'error-' + cual ? 'MANTÉN PRESIONADO EL NÚMERO' : normal;
     const lugar = (n) => n + (n === 1 ? ' lugar' : ' lugares');
@@ -202,11 +240,29 @@ class Component extends DCLogic {
       preguntaAsiste: varios ? '¿NOS ACOMPAÑARÁN?' : '¿NOS ACOMPAÑARÁS?',
       textoSi: varios ? 'Sí, asistiremos' : 'Sí, asistiré', textoNo: varios ? 'No podremos ir' : 'No podré ir',
       errorTexto: 'No pudimos enviar tu respuesta. Inténtalo de nuevo.', fechaLarga: 'Domingo 10 de enero de 2027', limiteTexto: '3 de enero', cuenta, chispas, regalos, avisoRegalo: s.avisoRegalo,
+      calendarioUrl: EVENTO.url, calendarioDestino: EVENTO.destino,
+      claseSobres: s.ventana ? 'abre' : '', regaloAbierto: s.ventana === 'abierta', regaloGuardado: s.regaloGuardado,
+      puedeElegir: !!inv && !s.regaloGuardado, hayRegalo: !!s.regalo, textoRegalo: s.enviandoRegalo ? 'ENVIANDO…' : 'ENVIAR MI ELECCIÓN',
+      abrirRegalo: (e) => this.abrirRegalo(e.currentTarget), enviarRegalo: () => this.enviarRegalo(),
+      cerrarRegalo: () => history.back(), cerrarFondo: (e) => { if (e.target === e.currentTarget) history.back(); },
+      enfocar: this.refHoja || (this.refHoja = (el) => { if (el) setTimeout(() => el.focus({ preventScroll: true }), 30); }),
+      escribirDeseo: !!inv && !s.deseoEnviado, deseoEnviado: !!s.deseoEnviado, errorDeseo: s.errorDeseo || '',
+      textoDeseo: s.enviandoDeseo ? 'ENVIANDO…' : 'ENVIAR DESEOS', otroDeseo: () => this.setState({ deseoEnviado: false }),
+      enviarDeseo: (e) => {
+        e.preventDefault();
+        const f = e.currentTarget, nombre = f.elements.nombre.value.trim(), deseo = f.elements.deseo.value.trim();
+        if (!inv || s.enviandoDeseo) return;
+        if (!nombre || !deseo) { this.setState({ errorDeseo: 'Escribe tu nombre y tus deseos.' }); return; }
+        this.setState({ enviandoDeseo: true, errorDeseo: '' });
+        mandar({ tipo: 'deseo', id: inv.id, nombre, deseo })
+          .then(() => this.setState({ enviandoDeseo: false, deseoEnviado: true }))
+          .catch((x) => this.setState({ enviandoDeseo: false, errorDeseo: x.message === 'limite' ? 'Ya recibimos todos tus mensajes. ¡Gracias!' : 'No se pudo enviar. Inténtalo otra vez.' }));
+      },
       cuentaBcp: '21599082375002', copiarBcp: () => this.copiar('bcp', '21599082375002'), copiarYape: () => this.copiar('yape', '959414810'),
       textoBcp: textoCopia('bcp', 'COPIAR CUENTA'), textoYape: textoCopia('yape', 'COPIAR NÚMERO'),
       tienePase: s.enviado && esSi && !!inv, paseLugares: cuantos === 1 ? 'Válido para 1 persona' : 'Válido para ' + cuantos + ' personas',
       guardarPase: () => this.guardarPase(familia, cuantos === 1 ? 'Válido para 1 persona' : 'Válido para ' + cuantos + ' personas'),
-      mostrarPortada: conPortada, portadaAbierta: !conPortada,
+      contenidoListo: s.montado || !conPortada, mostrarPortada: conPortada, portadaAbierta: !conPortada,
       claseTexto: s.puerta === 'cerrada' ? 'oculto' : 'anima',
       baseAnim: '3.7s',
       claseCarta: s.puerta === 'cerrada' ? 'carta-espera' : 'carta-entra',
@@ -242,10 +298,9 @@ class Component extends DCLogic {
         if (!inv || s.enviando) return;
         this.setState({ enviando: true, error: false });
         mandar({ tipo: 'respuesta', id: inv.id, asiste: esSi, personas: esSi ? cuantos : 0 })
-          .then(() => this.setState({ enviando: false, enviado: true, error: false }))
+          .then((j) => this.setState(Object.assign({ enviando: false, enviado: true, error: false }, j.error ? this.leerRespuesta(j.confirmacion, cupos) : {})))
           .catch(() => this.setState({ enviando: false, error: true }));
       },
-      editar: () => this.setState({ enviado: false }),
       enviado: s.enviado, noEnviado: !s.enviado,
       gracias: esSi
         ? (cuantos > 1 ? 'Reservamos ' + cuantos + ' lugares para ustedes. ¡Los esperamos!' : 'Tu lugar está reservado. ¡Te esperamos!')
@@ -301,6 +356,15 @@ class Component extends DCLogic {
   ajusta();
   window.addEventListener('resize', ajusta);
   window.addEventListener('orientationchange', function () { ancho = 0; setTimeout(ajusta, 300); });
+})();
+
+// Lo que no está en pantalla deja de moverse: el celular trabaja menos y la música suena continua.
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle('lejos', !x.isIntersecting); }); }, { rootMargin: '120px 0px' });
+  new MutationObserver(function () {
+    document.querySelectorAll('#app section, #app footer').forEach(function (el) { if (!el.__quieto) { el.__quieto = true; io.observe(el); } });
+  }).observe(document.getElementById('app'), { childList: true, subtree: true });
 })();
 
 window.invitacion = montarDC(Component, {}, document.getElementById('dc'), document.getElementById('app'));

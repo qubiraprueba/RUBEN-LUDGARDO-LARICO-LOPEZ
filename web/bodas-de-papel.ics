@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//QUBIRA//Bodas de Papel//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:bodas-de-papel-ruben-regina-20270110
+DTSTAMP:20261229T000000Z
+DTSTART:20270110T163000Z
+DTEND:20270111T030000Z
+SUMMARY:Bodas de Papel · Rubén & Regina
+LOCATION:Iglesia San Antonio Abad\, Calle San Antonio 346\,
+ Miraflores\, Arequipa
+DESCRIPTION:11:30 a. m. Ceremonia religiosa: Iglesia San Antonio Abad.\n2:
+ 00 p. m. Recepción: Local de Eventos Inka Palace\, Calle Puno 200.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana: Bodas de Papel
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -78,6 +78,9 @@ assert 'Bodas de Papel' in portada and 'Meliza' not in portada
 cuenta = cambia(cuenta, 'A NUESTRA BODA · M &amp; M', 'BODAS DE PAPEL · R &amp; R')
 cuenta = cambia(cuenta, '¡Hoy nos casamos!', '¡Hoy celebramos!')
 cuenta = cambia(cuenta, 'Celebremos juntos el capítulo más hermoso de nuestra historia.', 'Domingo 10 de enero de 2027')
+celdas = [''] * 4 + list(range(1, 32))  # el 1 de enero de 2027 cae viernes
+dias = ''.join('<tr>' + ''.join('<td class="hoy"><svg aria-hidden="true" viewBox="191 79 38 39"><path fill="#A85560" d="M210 116C196 105 193 98 193 92C193 85 198 81 203 81C207 81 209 84 210 87C211 84 213 81 217 81C222 81 227 85 227 92C227 98 224 105 210 116Z"/></svg><b>10</b></td>' if d == 10 else f'<td>{d}</td>' for d in celdas[k:k + 7]) + '</tr>' for k in range(0, 35, 7))
+cuenta = cuenta.replace('</section>', mias['calendario'].replace('[[DIAS]]', dias) + '</section>')
 
 historia = cambia(historia, 'Nuestro amor en pocos capítulos', 'Los recuerdos de nuestra boda')
 historia = cambia(historia, 'Marcos &amp; Meliza', 'Rubén &amp; Regina')
@@ -128,6 +131,10 @@ vestimenta = mias['vestimenta'].replace('[[COLORES]]', bolitas).replace('[[FLORE
 confirmar = cambia(confirmar, 'background: rgba(200,214,172,0.3)', 'background: rgba(250,205,205,0.5)')
 confirmar = cambia(confirmar, 'en tu honor', 'para ti')
 confirmar = cambia(confirmar, '¡Gracias, {{nombreCorto}}!', '¡Muchas gracias!')
+# la respuesta se envía una sola vez: sin botón para modificarla
+confirmar, c = re.subn(r'<button type="button" onClick="\{\{editar\}\}".*?</button>', '<p style="margin: 0; font-style: italic; font-size: 16px; color: #5C6649">Tu respuesta ya quedó registrada.</p>', confirmar, flags=re.S)
+assert c == 1
+confirmar = cambia(confirmar, '<button type="submit"', '<p style="margin: 0; text-align: center; font-style: italic; font-size: 17px; line-height: 1.4; color: #46582F">Revisa bien tu respuesta: solo podrás enviarla una vez.</p>\n<button type="submit"')
 j = confirmar.rindex('</section>')
 confirmar = confirmar[:j] + mias['pase'] + confirmar[j:]
 
@@ -137,9 +144,13 @@ pie = cambia(pie, '>REGALOS</a>', '>REGALO</a>')
 
 antes, c = re.subn(r'<div class="aviso"[^>]*><p class="latir"[^>]*>♪ Toca el lazo para abrir ♪</p></div>\n?', '', antes)  # el cliente pidió la portada sin ese texto
 assert c == 1
+antes, c = re.subn(r'(<button type="button" class="lazo".*?</button>)', r'\1\n<button type="button" class="aviso abrir-lazo" onClick="{{abrir}}"><span class="latir">ABRIR LAZO</span></button>', antes, flags=re.S)
+assert c == 1
 antes = cambia(antes, 'white-space: nowrap; border-radius: 999px; background: rgba(246,249,239,0.88)', 'width: max-content; max-width: 84%; box-sizing: border-box; border-radius: 22px; background: rgba(251,243,240,0.94)')
 
-cuerpo = ''.join([antes, portada, cuenta, mias['mensaje'], historia, mias['padres'], mias['lugares'], programa, vestimenta, mias['adultos'], mias['regalos'], confirmar, pie])
+portada, c = re.subn(r'<sc-if value="\{\{portadaAbierta\}\}"', '<sc-if value="{{contenidoListo}}"', portada)
+assert c == 1
+cuerpo = ''.join([antes, portada, cuenta, mias['mensaje'], historia, mias['padres'], mias['lugares'], programa, vestimenta, mias['adultos'], mias['regalos'], confirmar, mias['libro'], pie])
 
 # ---------- coronas (tema de la base) → corazón en la portada y monograma R&R en los sellos ----------
 COR = 'M210 116C196 105 193 98 193 92C193 85 198 81 203 81C207 81 209 84 210 87C211 84 213 81 217 81C222 81 227 85 227 92C227 98 224 105 210 116Z'
@@ -159,6 +170,30 @@ for a, b in ROSA.items():
     cuerpo = cuerpo.replace(a, b)
 cuerpo = re.sub(r"(font-family: 'Great Vibes', cursive; font-size: 4[46]px; line-height: 1\.1; color: )#3F5226", r'\1#8C4C55', cuerpo)
 
+# ---------- los adornos que se repiten (esquinas y separadores) pasan a imágenes: la página pesa menos y abre sin trabarse ----------
+defs_base = re.search(r'<svg aria-hidden="true" width="0" height="0".*?</svg>', cuerpo, re.S).group(0)
+defs_base = defs_base[defs_base.index('>') + 1:-6]
+hechos = {}
+
+
+def a_imagen(m):
+    ancho, alto, vw, vh, est, dentro = m.groups()
+    ancho, alto, vw, vh = map(float, (ancho, alto, vw, vh))
+    if dentro not in hechos:
+        hechos[dentro] = f'adorno-{len(hechos) + 1}.svg'
+        usa = '<use' in dentro
+        filtro = re.search(r'<filter id="bordado".*?</filter>', cuerpo, re.S).group(0)
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{vw + 40:g}" height="{vh + 40:g}" viewBox="-20 -20 {vw + 40:g} {vh + 40:g}">'
+               + (defs_base if usa else f'<defs>{filtro}</defs>') + dentro + '</svg>')
+        open(os.path.join(RAIZ, 'web', 'a', hechos[dentro]), 'w', encoding='utf8', newline='\n').write(svg)
+    k = ancho / vw
+    return (f'<span class="rev-fade" aria-hidden="true" style="display: block; flex-shrink: 0; width: {ancho:g}px; height: {alto:g}px; {"" if "absolute" in est else "position: relative; "}{est}">'
+            f'<img src="/a/{hechos[dentro]}" alt="" style="position: absolute; left: {-20 * k:g}px; top: {-20 * k:g}px; width: {(vw + 40) * k:g}px; height: {(vh + 40) * k:g}px; max-width: none"></span>')
+
+
+cuerpo, c = re.subn(r'<svg class="rev-fade" aria-hidden="true" width="(\d+)" height="(\d+)" viewBox="0 0 (90|240) (90|40)" style="([^"]*)">(.*?)</svg>', a_imagen, cuerpo, flags=re.S)
+assert c >= 25 and len(hechos) == 3, (c, len(hechos))
+
 # ---------- cabecera ----------
 cab = re.sub(r'<title>.*?</title>', '<title>Bodas de Papel · Rubén &amp; Regina</title>', cab)
 cab = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Rubén y Regina te invitan a celebrar su primer aniversario. Domingo 10 de enero de 2027, Arequipa.">', cab)
@@ -171,6 +206,11 @@ cab = re.sub(r'\.fx-[a-z]+-\d+\{[^}]*\}', '', cab)
 for a, b in {'d192d68e52e97bdb85e09e07087d2468.webp': 'lazo-quieto.webp', '5f3db68a8fa484e5d626c933cc4b0d73.webp': 'lazo-desata.webp', '86ca6db8fe728776d4360789e4caac66.jpg': 'lino.jpg'}.items():
     cab = cab.replace(a, b)
 cab = re.sub(r'\?v=[0-9a-f]+', '', cab).replace('/mi-boda-1/', '/')
+# fondo de color entero: sin la textura de malla
+cab = cambia(cab, 'background-image:url(/a/lino.jpg);background-size:320px 320px;background-blend-mode:multiply', '')
+cab = cambia(cab, 'background-image:url(/a/lino.jpg);background-size:320px 320px', '')
+cab = cambia(cab, ', url(/a/lino.jpg);background-size:auto, auto, 320px 320px;', ';')
+assert 'lino.jpg' not in cab
 icono = ("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='191 79 38 39'%3E%3Cpath fill='%23C98F93' d='"
          + COR + "'/%3E%3C/svg%3E\">\n")
 cab = cab.replace('</head>', icono + '<style>' + css_fotos + '''
@@ -188,6 +228,35 @@ body{font-variant-numeric:lining-nums}
 .tarjeta p{margin:0}.opcion{font-size:25px;font-weight:600;color:#2F3A22}.dato{font-size:27px;font-weight:600;letter-spacing:1px;color:#8C4C55;font-variant-numeric:lining-nums tabular-nums;user-select:all}
 .nota{font-size:16px;line-height:1.4;color:#4F5A3D}.qr{margin-top:16px;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(47,58,28,.18)}
 .enlace{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.abrir-lazo{position:absolute;left:0;right:0;top:calc(50% + 35px + min(50vw,240px)*.846 + 2px);display:flex;justify-content:center;width:max-content;margin:0 auto;padding:6px;border:0;background:none;cursor:pointer;pointer-events:auto}
+.abrir-lazo span{padding:15px 30px;border-radius:999px;background:#56663D;color:#F7F1E3;font-family:Cinzel,serif;font-size:14px;font-weight:600;letter-spacing:3px;box-shadow:0 4px 12px rgba(47,58,28,.35)}
+.abriendo .abrir-lazo{pointer-events:none}
+.almanaque{width:100%;max-width:330px;box-sizing:border-box;margin-top:18px;padding:24px 18px 26px;border-radius:14px;background:#FCF7F2;border:1px solid #E3BFBD;outline:1.5px dashed #C98F93;outline-offset:-6px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
+.mes{margin:0 0 8px;font-family:'Great Vibes',cursive;font-size:36px;line-height:1.1;color:#8C4C55}
+.almanaque table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:20px;font-variant-numeric:lining-nums tabular-nums;color:#2F3A22}
+.almanaque th{padding:7px 0;font-size:16px;font-weight:600;color:#5C6649;border-top:1px solid #C9D9AE;border-bottom:2px solid #56663D}
+.almanaque td{height:39px;padding:0}.almanaque tbody::before{content:"";display:block;height:6px}
+.hoy{position:relative;color:#FFFFFF}.hoy svg{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-20px 0 0 -21px;animation:late 2.4s ease-in-out infinite}.hoy b{position:relative}
+.almanaque .boton{margin-top:14px;padding:0 20px}
+.sobres{position:relative;display:block;width:310px;max-width:100%;height:352px;margin:8px 0 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sobre{position:absolute;display:block;perspective:700px;filter:drop-shadow(0 7px 9px rgba(47,58,28,.28));transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.sobre img{display:block;width:100%;height:auto}.sobre .solapa{position:absolute;left:0;top:0;transform-origin:50% 0;filter:drop-shadow(0 2px 2px rgba(47,58,28,.35));transition:transform .6s cubic-bezier(.4,0,.3,1)}
+.s1{width:134px;left:52px;top:24px;transform:rotate(-21deg)}.s2{width:104px;left:178px;top:58px;transform:rotate(24deg)}
+.sobres.abre .solapa{transform:rotateX(168deg)}.sobres.abre .s1{transform:rotate(-14deg) translateY(-8px)}.sobres.abre .s2{transform:rotate(17deg) translateY(-8px)}
+.brillo{position:absolute;height:auto;animation:brilla 2.6s ease-in-out infinite}.b1{width:20px;left:26px;top:150px}.b2{width:17px;right:44px;top:24px;animation-delay:.9s}.b3{width:14px;right:4px;top:236px;animation-delay:1.7s}
+@keyframes brilla{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.toca{position:absolute;left:0;right:0;bottom:0;font-size:21px;font-weight:600;color:#46582F}
+.ventana{position:fixed;inset:0;z-index:70;display:flex;justify-content:center;background:rgba(35,44,22,.62);animation:fundido .3s ease both;overflow-y:auto;overscroll-behavior:contain}
+.hoja{position:relative;width:100%;max-width:480px;height:max-content;min-height:100%;box-sizing:border-box;padding:0 22px min(74vw,356px);display:flex;flex-direction:column;gap:16px;text-align:center;background:#FEF2E6 url(/a/regalo/fondo.webp) 50% 100%/100% auto no-repeat;outline:0;animation:hojaSube .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hojaSube{from{transform:translateY(60px)}to{transform:none}}
+.cierra{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;height:0}.cierra button{width:46px;height:46px;margin:12px -8px 0 0;flex-shrink:0;border:1px solid #B9CD97;border-radius:50%;background:#FFFFFF;color:#2F3A22;font:600 18px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 3px 9px rgba(47,58,28,.22)}
+.hoja>.titulo{margin-top:26px}
+.deseos{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:26px 20px;text-align:left;border-radius:14px;background:#FCF7F2;border:1px solid #E3BFBD;outline:1.5px dashed #C98F93;outline-offset:-6px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
+.deseos label span{display:block;margin:0 0 6px;font-size:18px;font-weight:600;color:#3F5226}
+.deseos input,.deseos textarea{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #8FA66B;border-radius:10px;background:#FFFFFF;color:#2F3A22;font-size:19px;line-height:1.4;resize:vertical}
+.deseos ::placeholder{color:#69744F;opacity:1}
+.lejos,.lejos *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.brillo,.hoy svg,.latir{animation:none}.solapa,.sobre{transition:none!important}.ventana,.hoja{animation:none}}
 .crono{position:relative;padding:56px 14px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .lema{margin:2px 0 0;font-style:italic;font-size:17px;color:#5C6649}
 .crono ol{width:100%;position:relative;margin:0;padding:104px 0 74px;list-style:none}

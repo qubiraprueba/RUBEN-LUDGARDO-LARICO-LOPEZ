@@ -72,14 +72,35 @@
 <p class="revela">Nos encantan los niños, pero por razones de seguridad y espacio este será un evento <strong>exclusivo para adultos</strong>.</p>
 </section>
 
+<!--#calendario-->
+<div class="rev-zoom almanaque">
+<p class="mes">Enero 2027</p>
+<table aria-label="Enero de 2027, con el domingo 10 marcado"><thead><tr><th scope="col">Lu</th><th scope="col">Ma</th><th scope="col">Mi</th><th scope="col">Ju</th><th scope="col">Vi</th><th scope="col">Sá</th><th scope="col">Do</th></tr></thead><tbody>[[DIAS]]</tbody></table>
+<a class="boton" href="{{calendarioUrl}}" target="{{calendarioDestino}}" rel="noopener">AÑADIR AL CALENDARIO</a>
+</div>
+
 <!--#regalos-->
-<section id="regalos" style="position: relative; padding: 60px 24px 54px; display: flex; flex-direction: column; gap: 16px">
+<section id="regalos" style="position: relative; padding: 60px 24px 54px; display: flex; flex-direction: column; align-items: center; text-align: center">
 [[ESQUINAS]]
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center">
 <p class="revela titulo">Sugerencia de regalo</p>
 [[ADORNO]]
+<div class="rev-zoom" style="align-self: stretch; display: flex; justify-content: center">
+<button type="button" class="sobres {{claseSobres}}" onClick="{{abrirRegalo}}" aria-haspopup="dialog" aria-label="Abrir los sobres: cuenta BCP, Yape y lluvia de sobres">
+<span class="sobre s2" aria-hidden="true"><img src="/a/regalo/sobre-1.webp" alt="" width="420" height="844"><img class="solapa" src="/a/regalo/solapa.webp" alt="" width="420" height="191"></span>
+<span class="sobre s1" aria-hidden="true"><img src="/a/regalo/sobre-2.webp" alt="" width="420" height="828"><img class="solapa" src="/a/regalo/solapa.webp" alt="" width="420" height="191"></span>
+<img class="brillo b1" src="/a/regalo/brillo.webp" alt="" width="64" height="67"><img class="brillo b2" src="/a/regalo/brillo.webp" alt="" width="64" height="67"><img class="brillo b3" src="/a/regalo/brillo.webp" alt="" width="64" height="67">
+<span class="toca">Toca para abrir</span>
+</button>
 </div>
-<div class="revela tarjeta">
+<p class="revela" style="margin: 14px 0 0; max-width: 320px; font-size: 20px; line-height: 1.5; color: #3F4A30; text-wrap: pretty">¡Tu presencia es el mejor regalo! Pero si deseas tener un detalle con nosotros, estaremos muy agradecidos.</p>
+<sc-if value="{{regaloGuardado}}"><p style="margin: 10px 0 0; font-size: 18px; font-style: italic; color: #8C4C55">Elegiste: {{regaloGuardado}}. ¡Muchas gracias por tu cariño!</p></sc-if>
+</section>
+<sc-if value="{{regaloAbierto}}">
+<div class="ventana" onClick="{{cerrarFondo}}">
+<div class="hoja" role="dialog" aria-modal="true" aria-label="Sugerencia de regalo" tabindex="-1" ref="{{enfocar}}">
+<div class="cierra"><button type="button" onClick="{{cerrarRegalo}}" aria-label="Cerrar">✕</button></div>
+<p class="titulo">Con todo cariño</p>
+<div class="tarjeta">
 <p class="opcion">Depósito a cuenta BCP</p>
 <p class="dato">{{cuentaBcp}}</p>
 <p class="nota">Rubén Larico Lopez</p>
@@ -88,7 +109,7 @@
 <p class="nota" style="max-width: 250px">Este QR contiene los datos de la cuenta como texto, no es un código de pago.</p>
 <a class="enlace" href="/a/qr-bcp.png" download="QR-BCP-Ruben-y-Regina.png">Guardar QR</a>
 </div>
-<div class="revela tarjeta">
+<div class="tarjeta">
 <p class="opcion">Yape</p>
 <p class="dato">959 414 810</p>
 <p class="nota">Ruben Ludgardo Larico Lopez</p>
@@ -96,19 +117,45 @@
 <img src="/a/qr-yape.png" alt="Código QR para pagar con Yape" loading="lazy" width="190" height="190" class="qr" style="width: 190px; height: 190px">
 <a class="enlace" href="/a/qr-yape.png" download="QR-Yape-Ruben-y-Regina.png">Guardar QR</a>
 </div>
-<div class="revela tarjeta">
+<div class="tarjeta">
 <p class="opcion">Lluvia de sobres</p>
 <p class="nota" style="font-size: 18px">También puedes dar tu presente en un sobre.</p>
 </div>
-<sc-if value="{{familiaLista}}">
-<div class="revela" style="text-align: center">
-<p style="margin: 6px 0 10px; font-size: 18px; color: #3F4A30">Si gustas, cuéntanos cuál elegirás:</p>
-<div role="group" aria-label="Opción de regalo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-if value="{{puedeElegir}}">
+<div class="tarjeta">
+<p class="nota" style="font-size: 19px; font-weight: 600; color: #2F3A22">Cuéntanos cuál elegirás</p>
+<div role="group" aria-label="Opción de regalo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 8px">
 <sc-for list="{{regalos}}" as="r"><button type="button" onClick="{{r.pick}}" aria-pressed="{{r.marcado}}" style="{{r.estilo}}">{{r.nombre}}</button></sc-for>
 </div>
-<p aria-live="polite" style="margin: 8px 0 0; min-height: 24px; font-style: italic; font-size: 16px; color: #46582F">{{avisoRegalo}}</p>
+<sc-if value="{{hayRegalo}}"><p class="nota" style="margin-top: 10px">Solo podrás enviarlo una vez.</p><button type="button" class="boton" onClick="{{enviarRegalo}}">{{textoRegalo}}</button></sc-if>
+<p role="alert" class="nota" style="color: #8C2F2A">{{avisoRegalo}}</p>
 </div>
 </sc-if>
+<sc-if value="{{regaloGuardado}}">
+<div class="tarjeta"><p class="opcion">Elegiste: {{regaloGuardado}}</p><p class="nota" style="font-size: 18px">¡Muchas gracias por tu cariño!</p></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!--#libro-->
+<section id="libro" style="position: relative; padding: 58px 24px 54px; display: flex; flex-direction: column; align-items: center; text-align: center">
+[[ESQUINAS]]
+<p class="revela titulo">Libro de visitas</p>
+[[ADORNO]]
+<p class="revela" style="margin: 0 0 18px; max-width: 300px; font-size: 19px; line-height: 1.45; color: #3F4A30">Déjanos unas palabras para guardar siempre este recuerdo.</p>
+<sc-if value="{{escribirDeseo}}">
+<form class="rev-zoom deseos" onSubmit="{{enviarDeseo}}">
+<label><span>Tu nombre</span><input name="nombre" type="text" required maxlength="80" autocomplete="name" value="{{familia}}"></label>
+<label><span>Tus deseos</span><textarea name="deseo" required maxlength="600" rows="5" placeholder="Escribe aquí tus deseos"></textarea></label>
+<p role="alert" class="nota" style="margin: 0; color: #8C2F2A">{{errorDeseo}}</p>
+<button type="submit" class="boton" style="margin-top: 0">{{textoDeseo}}</button>
+</form>
+</sc-if>
+<sc-if value="{{deseoEnviado}}">
+<div class="tarjeta" style="width: 100%; box-sizing: border-box"><p class="titulo" style="font-size: 38px">¡Gracias, de corazón!</p><p class="nota" style="font-size: 18px">Rubén y Regina ya recibieron tus deseos.</p><button type="button" class="boton" onClick="{{otroDeseo}}">ESCRIBIR OTRO</button></div>
+</sc-if>
+<sc-if value="{{!familiaLista}}"><p style="margin: 0; max-width: 300px; font-size: 18px; line-height: 1.45; color: #3F4A30">Para dejar tus deseos, abre el enlace personal que te enviamos por WhatsApp.</p></sc-if>
 </section>
 
 <!--#pase-->

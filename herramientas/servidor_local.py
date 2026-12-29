@@ -36,8 +36,12 @@ class H(http.server.SimpleHTTPRequestHandler):
         print('RECIBIDO', d, flush=True)
         x = INVITADOS.get(str(d.get('id')))
         if x and d['tipo'] == 'respuesta':
+            if x['confirmacion']:
+                return self._json({'ok': False, 'error': 'ya respondido', 'confirmacion': x['confirmacion']})
             x['confirmacion'] = f"Confirmado – {d['personas']} personas" if d['asiste'] else 'No asistirá'
         if x and d['tipo'] == 'regalo':
+            if x['regalo']:
+                return self._json({'ok': False, 'error': 'ya respondido', 'regalo': x['regalo']})
             x['regalo'] = d['regalo']
         self._json({'ok': bool(x)})
 

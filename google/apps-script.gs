@@ -1,6 +1,6 @@
 // Bodas de Papel · Rubén & Regina — conecta la invitación con la hoja INVITACIONES.
 // 1) En la hoja: Extensiones → Apps Script. Borra lo que haya, pega TODO este archivo y guarda.
-// 2) Elige la función "prepararHoja" y pulsa Ejecutar (Google pedirá permiso): arma RESUMEN, INVITADOS y PENDIENTES.
+// 2) Elige la función "prepararHoja" y pulsa Ejecutar (Google pedirá permiso): arma RESUMEN, INVITADOS, PENDIENTES y LIBRO DE VISITAS.
 // 3) Implementar → Nueva implementación → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier persona.
 // 4) Copia la URL que termina en /exec y pégala en web/logica.js (CONFIG.api).
 // Si la dirección de la página cambia, corrige SITIO y vuelve a ejecutar prepararHoja (no borra invitados ni respuestas).
@@ -54,6 +54,9 @@ function buscar(id) {
 
 function totalDe(v) { return Math.max(1, Number(v[COL.total - 1]) || 1 + (Number(v[COL.adicionales - 1]) || 0)); }
 
+// Cada invitado responde una sola vez. Para dejarlo responder de nuevo, borra su celda de Confirmación (o de Regalo) en INVITADOS.
+function yaRespondio(v) { return /^\s*(confirmad|no\b)/i.test(String(v[COL.confirmacion - 1])); }
+
 function guardar(d) {
   var fila = buscar(d.id);
   if (!fila) return { ok: false, error: 'no encontrado' };
@@ -66,18 +69,45 @@ function guardar(d) {
   }
   if (d.tipo === 'regalo') {
     var regalo = String(d.regalo || '');
-    if (REGALOS.indexOf(regalo) < 0) return { ok: false, error: 'regalo' };
+    if (!regalo || REGALOS.indexOf(regalo) < 0) return { ok: false, error: 'regalo' };
+    var anterior = String(fila.valores[COL.regalo - 1]).trim();
+    if (anterior) return { ok: false, error: 'ya respondido', regalo: anterior };
     pon(COL.regalo, regalo);
-    pon(COL.regaloEl, regalo ? ahora : '');
-    return { ok: true };
+    pon(COL.regaloEl, ahora);
+    return { ok: true, regalo: regalo };
   }
   if (d.tipo === 'respuesta') {
+    if (yaRespondio(fila.valores)) return { ok: false, error: 'ya respondido', confirmacion: String(fila.valores[COL.confirmacion - 1]) };
     var n = Math.min(totalDe(fila.valores), Math.max(1, Math.floor(Number(d.personas)) || 1)); // nunca más lugares que los asignados
     pon(COL.confirmacion, d.asiste === true ? 'Confirmado – ' + n + (n === 1 ? ' persona' : ' personas') : 'No asistirá');
     pon(COL.respondio, ahora);
     return { ok: true };
   }
+  if (d.tipo === 'deseo') {
+    var nombre = String(d.nombre || '').trim().slice(0, 80), deseo = String(d.deseo || '').trim().slice(0, 600);
+    if (!nombre || !deseo) return { ok: false, error: 'datos' };
+    var libro = hojaDeseos(), id = String(fila.valores[0]), n = libro.getLastRow();
+    var previos = n > 1 ? libro.getRange(2, 2, n - 1, 1).getValues().filter(function (x) { return String(x[0]) === id; }).length : 0;
+    if (previos >= 10) return { ok: false, error: 'limite' };
+    // El apóstrofo hace que la hoja lo guarde siempre como texto, nunca como fórmula.
+    libro.getRange(n + 1, 1, 1, 5).setValues([[ahora, fila.valores[0], "'" + String(fila.valores[COL.nombre - 1]).trim(), "'" + nombre, "'" + deseo]]);
+    return { ok: true };
+  }
   return { ok: false, error: 'tipo' };
+}
+
+function hojaDeseos() {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  var h = libro.getSheetByName('LIBRO DE VISITAS');
+  if (h) return h;
+  h = libro.insertSheet('LIBRO DE VISITAS', libro.getNumSheets());
+  h.getRange(1, 1, 1, 5).setValues([['Fecha', 'N.º', 'Invitación', 'Nombre', 'Deseos']]).setBackground('#1F2A44').setFontColor('#FFFFFF').setFontWeight('bold').setHorizontalAlignment('center');
+  h.setFrozenRows(1);
+  [130, 45, 220, 220, 560].forEach(function (a, k) { h.setColumnWidth(k + 1, a); });
+  h.getRange(2, 1, h.getMaxRows() - 1, 5).setVerticalAlignment('middle').setWrap(true);
+  h.getRange(2, 1, h.getMaxRows() - 1, 1).setNumberFormat('dd/mm/yyyy hh:mm').setHorizontalAlignment('center');
+  h.getRange(2, 2, h.getMaxRows() - 1, 1).setHorizontalAlignment('center');
+  return h;
 }
 
 // ---------- arma la hoja (se puede ejecutar las veces que haga falta) ----------
@@ -86,6 +116,7 @@ function prepararHoja() {
   libro.setSpreadsheetTimeZone('America/Lima');
   armarInvitados(hojaInvitados());
   armarPendientes(libro.getSheetByName('PENDIENTES') || libro.insertSheet('PENDIENTES'));
+  hojaDeseos();
   var resumen = libro.getSheetByName('RESUMEN') || libro.insertSheet('RESUMEN', 0);
   armarResumen(resumen);
   libro.setActiveSheet(resumen);
