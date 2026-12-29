@@ -215,6 +215,9 @@ icono = ("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.
          + COR + "'/%3E%3C/svg%3E\">\n")
 cab = cab.replace('</head>', icono + '<style>' + css_fotos + '''
 body{font-variant-numeric:lining-nums}
+#app>div>section,#app>div>footer{flex-shrink:0}
+html{-webkit-tap-highlight-color:transparent}button,a,.puerta,.lazo,.lazo *,.aviso{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,a{touch-action:manipulation}
+.lazo:focus,.abrir-lazo:focus{outline:none}.abrir-lazo:focus-visible span{outline:2px solid #B8954A;outline-offset:3px}
 .titulo{margin:0;font-weight:400;font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;color:#8C4C55;text-wrap:balance}
 .pareja{width:100%;max-width:330px;box-sizing:border-box;margin-top:12px;padding:20px 16px;border-radius:14px;background:rgba(252,247,242,.94);border:1px solid #E3BFBD;outline:1.5px dashed #C98F93;outline-offset:-6px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
 .pareja p{margin:0;font-size:20px;font-weight:600;line-height:1.3;color:#2F3A22}
