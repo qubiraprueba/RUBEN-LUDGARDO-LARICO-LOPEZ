@@ -144,6 +144,7 @@ function armarResumen(h) {
   h.setHiddenGridlines(true);
   h.setColumnWidth(1, 20);
   for (var c = 2; c <= 13; c++) h.setColumnWidth(c, 98);
+  h.setColumnWidth(2, 220); h.setColumnWidth(4, 150); h.setColumnWidth(9, 220); h.setColumnWidth(11, 150);
   h.getRange('A1:M32').setFontFamily('Arial').setFontColor('#333333').setVerticalAlignment('middle');
   h.getRange('B1:M1').merge().setValue('BODAS DE PAPEL · RUBÉN & REGINA · INVITADOS').setFontSize(18).setFontWeight('bold').setFontColor('#FFFFFF').setBackground('#56663D');
   h.getRange('B2:M2').merge().setFormula('="Datos en vivo desde Hoja 1 · Actualizado: "&TEXT(NOW();"dd/mm/yyyy hh:mm")').setFontSize(9).setFontColor('#E6EBD6').setBackground('#56663D');
