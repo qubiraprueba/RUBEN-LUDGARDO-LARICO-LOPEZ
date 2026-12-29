@@ -106,7 +106,7 @@ body{font-variant-numeric:lining-nums}
 .aviso{margin:44px 24px 48px;padding:32px 22px 30px;border-radius:14px;outline:1.5px dashed #C98F93;outline-offset:-7px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
 .arco p:not(.titulo),.aviso p:not(.titulo){margin:10px 0 0;max-width:300px;font-size:20px;line-height:1.45;color:#3F4A30;text-wrap:pretty}
 .arco h3{margin:26px 0 0;font-family:Cinzel,serif;font-size:13px;font-weight:600;letter-spacing:2px;color:#4A5E33}
-.trajes{display:flex;align-items:flex-end;gap:34px;margin:22px 0 6px}
+.trajes{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,calc(18vw - 44px),34px);margin:22px 0 6px}
 .trajes svg{overflow:visible}.trajes .rev-izq svg{animation:porte 5s ease-in-out infinite alternate;transform-origin:50% 0}.trajes .rev-der svg{animation:porte 4.2s ease-in-out infinite alternate-reverse;transform-origin:50% 0}
 @keyframes porte{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
 .trajes span{display:block;margin-top:8px;font-size:18px;font-style:italic;color:#46523A}
