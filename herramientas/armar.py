@@ -164,7 +164,7 @@ cab = re.sub(r'<title>.*?</title>', '<title>Bodas de Papel · Rubén &amp; Regin
 cab = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Rubén y Regina te invitan a celebrar su primer aniversario. Domingo 10 de enero de 2027, Arequipa.">', cab)
 cab = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Nuestro Aniversario · Bodas de Papel · Rubén &amp; Regina">', cab)
 cab = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Domingo 10 de enero de 2027 · Abre tu invitación">', cab)
-SITIO = 'https://ruben-ludgardo-larico-lopez.vercel.app'
+SITIO = 'https://ruben-y-regina.qubirasac.software'
 cab, c = re.subn(r'(<meta property="og:image" content=")[^"]*"', lambda m: m.group(1) + SITIO + '/a/portada-og.jpg"', cab)
 assert c == 1, 'og:image'
 cab = re.sub(r'\.fx-[a-z]+-\d+\{[^}]*\}', '', cab)

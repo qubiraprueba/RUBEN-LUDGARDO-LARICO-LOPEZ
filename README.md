@@ -10,7 +10,7 @@ Invitación digital, 10 de enero de 2027. Diseño bordado de `MI_BODA_1` en verd
 - Vista previa: `python herramientas/servidor_local.py` → http://localhost:8941/i/1 (invitados de prueba).
 
 ## Conectar el Excel (una sola vez)
-1. La página ya está en https://ruben-ludgardo-larico-lopez.vercel.app (es el valor de `SITIO` en el script).
+1. La página ya está en https://ruben-y-regina.qubirasac.software (es el valor de `SITIO` en el script).
 2. En la hoja INVITACIONES: Extensiones → Apps Script. Pegar `google/apps-script.gs`.
 3. Ejecutar `prepararHoja` y aceptar los permisos: crea RESUMEN, Hoja 1 y PENDIENTES.
 4. Implementar → Nueva implementación → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier persona.
