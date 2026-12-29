@@ -1,6 +1,6 @@
 // Bodas de Papel · Rubén & Regina — conecta la invitación con la hoja INVITACIONES.
 // 1) En la hoja: Extensiones → Apps Script. Borra lo que haya, pega TODO este archivo y guarda.
-// 2) Elige la función "prepararHoja" y pulsa Ejecutar (Google pedirá permiso): arma RESUMEN, Hoja 1 y PENDIENTES.
+// 2) Elige la función "prepararHoja" y pulsa Ejecutar (Google pedirá permiso): arma RESUMEN, INVITADOS y PENDIENTES.
 // 3) Implementar → Nueva implementación → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier persona.
 // 4) Copia la URL que termina en /exec y pégala en web/logica.js (CONFIG.api).
 // Si la dirección de la página cambia, corrige SITIO y vuelve a ejecutar prepararHoja (no borra invitados ni respuestas).
@@ -37,7 +37,7 @@ function json(x) { return ContentService.createTextOutput(JSON.stringify(x)).set
 function hojaInvitados() {
   var hojas = SpreadsheetApp.getActiveSpreadsheet().getSheets();
   for (var i = 0; i < hojas.length; i++) if (hojas[i].getSheetId() === 0) return hojas[i];
-  throw new Error('No se encontró la Hoja 1');
+  throw new Error('No se encontró la hoja INVITADOS');
 }
 
 function buscar(id) {
@@ -94,8 +94,8 @@ function prepararHoja() {
 function armarInvitados(h) {
   var fin = FILAS + 1;
   var actual = String(h.getRange(1, 1).getValue()).trim();
-  if (h.getLastRow() > 0 && actual !== TITULOS[0]) throw new Error('La Hoja 1 ya tiene otros datos: vacíala antes de continuar.');
-  h.setName('Hoja 1');
+  if (h.getLastRow() > 0 && actual !== TITULOS[0]) throw new Error('La hoja INVITADOS ya tiene otros datos: vacíala antes de continuar.');
+  h.setName('INVITADOS');
   if (h.getMaxRows() < fin) h.insertRowsAfter(h.getMaxRows(), fin - h.getMaxRows());
   h.getRange(1, 1, 1, TITULOS.length).setValues([TITULOS]).setBackground('#1F2A44').setFontColor('#FFFFFF').setFontWeight('bold')
     .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
@@ -128,7 +128,7 @@ function armarInvitados(h) {
 
 function armarPendientes(h) {
   h.clear();
-  h.getRange('A1').setFormula('=FILTER(\'Hoja 1\'!A:P;(\'Hoja 1\'!F:F="Confirmación")+((\'Hoja 1\'!B:B<>"")*NOT(REGEXMATCH(\'Hoja 1\'!F:F&"";"(?i)^\\s*confirm"))))');
+  h.getRange('A1').setFormula('=FILTER(\'INVITADOS\'!A:P;(\'INVITADOS\'!F:F="Confirmación")+((\'INVITADOS\'!B:B<>"")*NOT(REGEXMATCH(\'INVITADOS\'!F:F&"";"(?i)^\\s*confirm"))))');
   h.getRange(1, 1, 1, TITULOS.length).setBackground('#1F2A44').setFontColor('#FFFFFF').setFontWeight('bold').setHorizontalAlignment('center').setWrap(true);
   h.setFrozenRows(1);
   h.getRange(2, COL.respondio, FILAS, 1).setNumberFormat('dd/mm/yyyy hh:mm');
@@ -137,7 +137,7 @@ function armarPendientes(h) {
 }
 
 function armarResumen(h) {
-  var z = function (c) { return "'Hoja 1'!" + c + '2:' + c + (FILAS + 1); };
+  var z = function (c) { return "'INVITADOS'!" + c + '2:' + c + (FILAS + 1); };
   var barra = function (n, color, celda) { h.getRange(celda).setFormula('=IFERROR(REPT("█";ROUND(12*' + n + '/$D$15));"")').setFontColor(color); };
   h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).breakApart();
   h.clear();
@@ -147,7 +147,7 @@ function armarResumen(h) {
   h.setColumnWidth(2, 220); h.setColumnWidth(4, 150); h.setColumnWidth(9, 220); h.setColumnWidth(11, 150);
   h.getRange('A1:M32').setFontFamily('Arial').setFontColor('#333333').setVerticalAlignment('middle');
   h.getRange('B1:M1').merge().setValue('BODAS DE PAPEL · RUBÉN & REGINA · INVITADOS').setFontSize(18).setFontWeight('bold').setFontColor('#FFFFFF').setBackground('#56663D');
-  h.getRange('B2:M2').merge().setFormula('="Datos en vivo desde Hoja 1 · Actualizado: "&TEXT(NOW();"dd/mm/yyyy hh:mm")').setFontSize(9).setFontColor('#E6EBD6').setBackground('#56663D');
+  h.getRange('B2:M2').merge().setFormula('="Datos en vivo desde INVITADOS · Actualizado: "&TEXT(NOW();"dd/mm/yyyy hh:mm")').setFontSize(9).setFontColor('#E6EBD6').setBackground('#56663D');
   h.setRowHeight(1, 36);
   var tarjetas = [
     ['B', 'C', 'INVITACIONES', '=COUNTA(' + z('B') + ')', '="registradas en la lista"', '#E8EDF7', '#1F3864'],
@@ -184,13 +184,13 @@ function armarResumen(h) {
   h.getRange('B15:G15').setFontWeight('bold').setBackground('#F5F6F8');
   h.getRange('D11:F15').setHorizontalAlignment('center');
   titulo('I10:M10', 'MODALIDAD · TAMAÑO DE GRUPO'); cabecera('I11:M11');
-  h.getRange('I11').setFormula('=IFERROR(QUERY(\'Hoja 1\'!B2:E' + (FILAS + 1) + ';"select E, count(B), sum(D) where B is not null group by E label E \'Modalidad\', count(B) \'Invitaciones\', sum(D) \'Personas\'";0);"Sin invitados")');
-  h.getRange('L11').setFormula('=IFERROR(QUERY(\'Hoja 1\'!B2:D' + (FILAS + 1) + ';"select D, count(B) where B is not null group by D label D \'Personas/inv.\', count(B) \'Invitaciones\'";0);"")');
+  h.getRange('I11').setFormula('=IFERROR(QUERY(\'INVITADOS\'!B2:E' + (FILAS + 1) + ';"select E, count(B), sum(D) where B is not null group by E label E \'Modalidad\', count(B) \'Invitaciones\', sum(D) \'Personas\'";0);"Sin invitados")');
+  h.getRange('L11').setFormula('=IFERROR(QUERY(\'INVITADOS\'!B2:D' + (FILAS + 1) + ';"select D, count(B) where B is not null group by D label D \'Personas/inv.\', count(B) \'Invitaciones\'";0);"")');
   titulo('B18:G18', 'ÚLTIMAS CONFIRMACIONES');
-  h.getRange('B19').setFormula('=IFERROR(QUERY(\'Hoja 1\'!A2:P' + (FILAS + 1) + ';"select B, K, J where F starts with \'Confirmado\' order by J desc limit 10 label B \'Invitado\', K \'Personas\', J \'Respondió\'";0);"Aún no hay confirmaciones")');
+  h.getRange('B19').setFormula('=IFERROR(QUERY(\'INVITADOS\'!A2:P' + (FILAS + 1) + ';"select B, K, J where F starts with \'Confirmado\' order by J desc limit 10 label B \'Invitado\', K \'Personas\', J \'Respondió\'";0);"Aún no hay confirmaciones")');
   cabecera('B19:G19');
   titulo('I18:M18', 'REGALOS ELEGIDOS');
-  h.getRange('I19').setFormula('=IFERROR(QUERY(\'Hoja 1\'!A2:P' + (FILAS + 1) + ';"select B, I, L where I is not null and I <> \'\' order by L desc limit 10 label B \'Invitado\', I \'Regalo\', L \'Elegido el\'";0);"Aún no hay regalos elegidos")');
+  h.getRange('I19').setFormula('=IFERROR(QUERY(\'INVITADOS\'!A2:P' + (FILAS + 1) + ';"select B, I, L where I is not null and I <> \'\' order by L desc limit 10 label B \'Invitado\', I \'Regalo\', L \'Elegido el\'";0);"Aún no hay regalos elegidos")');
   cabecera('I19:M19');
   h.getRange('D20:D30').setNumberFormat('dd/mm/yyyy hh:mm'); h.getRange('K20:K30').setNumberFormat('dd/mm/yyyy hh:mm');
 }

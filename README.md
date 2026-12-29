@@ -12,9 +12,9 @@ Invitación digital, 10 de enero de 2027. Diseño bordado de `MI_BODA_1` en verd
 ## Conectar el Excel (una sola vez)
 1. La página ya está en https://ruben-y-regina.qubirasac.software (es el valor de `SITIO` en el script).
 2. En la hoja INVITACIONES: Extensiones → Apps Script. Pegar `google/apps-script.gs`.
-3. Ejecutar `prepararHoja` y aceptar los permisos: crea RESUMEN, Hoja 1 y PENDIENTES.
+3. Ejecutar `prepararHoja` y aceptar los permisos: crea RESUMEN, INVITADOS y PENDIENTES.
 4. Implementar → Nueva implementación → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier persona.
 5. Pegar la URL `/exec` en `CONFIG.api` de `web/logica.js` y volver a publicar.
-6. Escribir en Hoja 1 solo Nombre, Adicionales y Celular. El enlace y el botón de WhatsApp salen solos.
+6. Escribir en INVITADOS solo Nombre, Adicionales y Celular. El enlace y el botón de WhatsApp salen solos.
 
 La hoja puede quedar en privado: la página nunca la lee directamente.
