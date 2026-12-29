@@ -135,6 +135,8 @@ pie = cambia(pie, '…y vivieron felices', '…y la historia continúa')
 pie = cambia(pie, 'MARCOS &amp; MELIZA', 'RUBÉN &amp; REGINA')
 pie = cambia(pie, '>REGALOS</a>', '>REGALO</a>')
 
+antes, c = re.subn(r'<div class="aviso"[^>]*><p class="latir"[^>]*>♪ Toca el lazo para abrir ♪</p></div>\n?', '', antes)  # el cliente pidió la portada sin ese texto
+assert c == 1
 antes = cambia(antes, 'white-space: nowrap; border-radius: 999px; background: rgba(246,249,239,0.88)', 'width: max-content; max-width: 84%; box-sizing: border-box; border-radius: 22px; background: rgba(251,243,240,0.94)')
 
 cuerpo = ''.join([antes, portada, cuenta, mias['mensaje'], historia, mias['padres'], mias['lugares'], programa, vestimenta, mias['adultos'], mias['regalos'], confirmar, pie])
