@@ -226,10 +226,10 @@ body{font-variant-numeric:lining-nums}
 .vis .c-auto{transform-origin:50% 60%;animation:llega 1.3s cubic-bezier(.2,.8,.3,1) .4s both,rueda 1.1s ease-in-out 1.8s infinite}
 @keyframes llega{from{transform:scale(1.5) translateY(16px);opacity:0}to{transform:none;opacity:1}}
 @keyframes rueda{0%,100%{transform:none}25%{transform:translateY(-1.6px) rotate(-1.2deg)}75%{transform:translateY(-1.2px) rotate(1.2deg)}}
-.arco,.aviso{position:relative;margin:64px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;background:#FBF3F0;border:1px solid #DDAFB0}
+.arco,.solo18{position:relative;margin:64px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;background:#FBF3F0;border:1px solid #DDAFB0}
 .arco{padding:58px 20px 34px;border-radius:170px 170px 12px 12px;outline:1px solid #DDAFB0;outline-offset:-7px}
-.aviso{margin:44px 24px 48px;padding:32px 22px 30px;border-radius:14px;outline:1.5px dashed #C98F93;outline-offset:-7px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
-.arco p:not(.titulo),.aviso p:not(.titulo){margin:10px 0 0;max-width:300px;font-size:20px;line-height:1.45;color:#3F4A30;text-wrap:pretty}
+.solo18{margin:44px 24px 48px;padding:32px 22px 30px;border-radius:14px;outline:1.5px dashed #C98F93;outline-offset:-7px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
+.arco p:not(.titulo),.solo18 p:not(.titulo){margin:10px 0 0;max-width:300px;font-size:20px;line-height:1.45;color:#3F4A30;text-wrap:pretty}
 .arco h3{margin:26px 0 0;font-family:Cinzel,serif;font-size:13px;font-weight:600;letter-spacing:2px;color:#4A5E33}
 .trajes{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,calc(18vw - 44px),34px);margin:22px 0 6px}
 .trajes svg{overflow:visible}.trajes .rev-izq svg{animation:porte 5s ease-in-out infinite alternate;transform-origin:50% 0}.trajes .rev-der svg{animation:porte 4.2s ease-in-out infinite alternate-reverse;transform-origin:50% 0}
@@ -237,10 +237,10 @@ body{font-variant-numeric:lining-nums}
 .trajes span{display:block;margin-top:8px;font-size:18px;font-style:italic;color:#46523A}
 .colores{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 26px;margin:16px 0 0;padding:0;list-style:none;font-size:17px;color:#46523A}
 .colores span{display:block;width:46px;height:46px;margin:0 auto 5px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 0 0 1px #C98F93,0 3px 7px rgba(47,58,28,.28)}
-.sello{position:relative;width:112px;height:112px;margin-bottom:14px}
-.sello svg{position:absolute;inset:0;animation:gira 40s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
-.sello b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:35px;font-weight:600;color:#36422A}
-@media (prefers-reduced-motion:reduce){.trajes svg,.sello svg{animation:none!important}.crono *{animation:none!important;transition:none!important}.hito .linea,.hito .rama,.hito .cora,.acto{transform:none!important;opacity:1}}
+.sello18{position:relative;width:112px;height:112px;margin-bottom:14px}
+.sello18 svg{position:absolute;inset:0;animation:gira 40s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.sello18 b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:35px;font-weight:600;color:#36422A}
+@media (prefers-reduced-motion:reduce){.trajes svg,.sello18 svg{animation:none!important}.crono *{animation:none!important;transition:none!important}.hito .linea,.hito .rama,.hito .cora,.acto{transform:none!important;opacity:1}}
 </style>
 </head>''')
 

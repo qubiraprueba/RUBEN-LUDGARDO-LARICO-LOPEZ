@@ -5,7 +5,7 @@ var CONFIG = {
   fecha: '2027-01-10T11:30:00-05:00',
   musica: '/a/perfect.mp3',
   // ▼▼ Pegar aquí la URL que da Google al implementar el Apps Script (termina en /exec) ▼▼
-  api: ''
+  api: 'https://script.google.com/macros/s/AKfycbyuc8rsQX58QfuW_p6xi7eGaQDaSyWMZ7eDFwRc8Mp3MDn71WOtc3uq_UyMxjb_NjsIfA/exec'
 };
 // En la computadora se usa el servidor de prueba (herramientas/servidor_local.py), nunca la hoja real.
 if (/^(localhost|127\.)/.test(location.hostname)) CONFIG.api = '/api';
