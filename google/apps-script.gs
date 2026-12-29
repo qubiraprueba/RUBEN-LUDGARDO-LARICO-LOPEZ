@@ -5,7 +5,7 @@
 // 4) Copia la URL que termina en /exec y pégala en web/logica.js (CONFIG.api).
 // Si la dirección de la página cambia, corrige SITIO y vuelve a ejecutar prepararHoja (no borra invitados ni respuestas).
 // El script se pega dentro de la propia hoja, así que no hace falta escribir aquí su identificador.
-var SITIO = 'https://CAMBIAR-POR-LA-DIRECCION.vercel.app';
+var SITIO = 'https://ruben-ludgardo-larico-lopez.vercel.app';
 var FILAS = 200; // cuántas invitaciones caben
 
 var COL = { id: 1, nombre: 2, adicionales: 3, total: 4, modalidad: 5, confirmacion: 6, observaciones: 7, celular: 8,

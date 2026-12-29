@@ -99,18 +99,31 @@ for n, (viejo, nuevo, fotos) in FOTOS.items():
     css_fotos += ''.join(f'.fx-{f}{{background:#EFDCD8 url(/a/{f}.jpg) 50% 40%/cover no-repeat}}' for f in fotos)
 historia = historia.replace('</section>', mias['todos'] + '</section>')
 
-programa = cambia(programa, 'de nuestro gran día', 'de nuestro aniversario')
+# ---------- cronograma (diseño de muestra del cliente): línea dorada con corazones e iconos en capas ----------
+CRONOGRAMA = [  # hora, título, capas del icono (web/a/crono/), ancho y alto del icono
+    ('11:30', 'Ceremonia Religiosa', ['iglesia'], 70, 104),
+    ('14:00', 'Recepción Social', ['sobre', 'sobre-corazon'], 84, 87),
+    ('14:30', 'Ceremonia', ['pareja'], 64, 110),
+    ('15:00', 'Brindis', ['vino-izq', 'copa-izq', 'vino-der', 'copa-der', 'chispas'], 80, 102),
+    ('15:15', 'Almuerzo', ['tenedor', 'plato', 'cuchillo'], 112, 77),
+    ('16:00', 'Inicia la Fiesta', ['microfono', 'nota-1', 'nota-2', 'nota-3'], 82, 98),
+    ('22:00', 'Despedida', ['auto'], 92, 102),
+]
+hitos = ''.join(
+    f'<li class="hito rev-fade {"izq" if n % 2 == 0 else "der"}"><span class="linea" aria-hidden="true"></span><span class="rama" aria-hidden="true"></span>'
+    '<svg class="cora" aria-hidden="true" width="30" height="26" viewBox="243 338 759 635"><path fill="#C9A05C" d="M622 973C600 960 243 690 243 530C243 420 330 338 435 338C520 338 590 390 625 458C660 390 730 338 815 338C920 338 1002 420 1002 525C1002 690 645 960 622 973Z"/></svg>'
+    f'<div class="acto"><span class="ico" aria-hidden="true" style="width:{an}px;height:{al}px">' + ''.join(f'<img class="c-{c}" src="/a/crono/{c}.webp" alt="" width="{an}" height="{al}">' for c in capas)
+    + f'</span><strong>{hora} hrs.</strong><em>{titulo}</em></div></li>'
+    for n, (hora, titulo, capas, an, al) in enumerate(CRONOGRAMA))
+programa = ('<section class="crono">' + nuevas + '<h2 class="revela titulo">Cronograma</h2><p class="lema">de nuestro aniversario</p>' + adorno_n
+            + '<ol>' + hitos + '</ol></section>\n')
 if deco('esquina'):
-    programa, confirmar = programa.replace(esquinas, nuevas), confirmar.replace(esquinas, nuevas)
+    confirmar = confirmar.replace(esquinas, nuevas)
 
-vestimenta = cambia(vestimenta, 'CÓDIGO DE VESTIMENTA', 'VESTIMENTA')
-vestimenta = re.sub(r'font-size: 52px([^>]*)>Formal</p>', r'font-size: 44px\1>Formal y elegante</p>', vestimenta)
-COLORES = [('azul', '#A9B8CA'), ('verde salvia', '#A8B59D'), ('negro', '#000000'), ('crema', '#F5F1E4'), ('rojo', '#FF0000'), ('rosado', '#E7B7B7')]
-bolitas = ('<div role="img" aria-label="Colores: ' + ', '.join(c[0] for c in COLORES) + '" style="display: flex; justify-content: center; gap: 9px; margin: 12px 0 4px">'
-           + ''.join(f'<span style="width: 34px; height: 34px; border-radius: 50%; background: {c[1]}; border: 2px solid #FFFFFF; box-shadow: 0 2px 5px rgba(47,58,28,0.35)"></span>' for c in COLORES) + '</div>')
-vestimenta, c = re.subn(r'Damas: vestido largo.*?</span></p>', lambda m: 'Nos encantaría que nos acompañaran vistiendo de manera formal y elegante.</p>' + bolitas, vestimenta, flags=re.S)
-assert c == 1
-vestimenta = vestimenta.replace('margin: 30px 24px 0', 'margin: 46px 24px 0').replace('background: #EEF4E2', 'background: #FBF3F0').replace('#B9CD97', '#DDAFB0')
+COLORES = [('Azul', '#A9B8CA'), ('Salvia', '#A8B59D'), ('Negro', '#000000'), ('Crema', '#F5F1E4'), ('Rojo', '#FF0000'), ('Rosado', '#E7B7B7')]
+bolitas = '<ul class="colores">' + ''.join(f'<li class="rev-zoom"><span style="background:{c}"></span>{n}</li>' for n, c in COLORES) + '</ul>'
+flores = re.search(r'<svg ref="\{\{ver\}\}" class="aguarda flores".*?</svg>', vestimenta, re.S).group(0)
+vestimenta = mias['vestimenta'].replace('[[COLORES]]', bolitas).replace('[[FLORES]]', flores)
 
 confirmar = cambia(confirmar, 'background: rgba(200,214,172,0.3)', 'background: rgba(250,205,205,0.5)')
 confirmar = cambia(confirmar, 'en tu honor', 'para ti')
@@ -124,8 +137,7 @@ pie = cambia(pie, '>REGALOS</a>', '>REGALO</a>')
 
 antes = cambia(antes, 'white-space: nowrap; border-radius: 999px; background: rgba(246,249,239,0.88)', 'width: max-content; max-width: 84%; box-sizing: border-box; border-radius: 22px; background: rgba(251,243,240,0.94)')
 
-cuerpo = ''.join([antes, portada, cuenta, mias['mensaje'], historia, mias['padres'], mias['lugares'], programa, vestimenta,
-                  '\n', '<div style="height: 40px"></div>', mias['adultos'], mias['regalos'], confirmar, pie])
+cuerpo = ''.join([antes, portada, cuenta, mias['mensaje'], historia, mias['padres'], mias['lugares'], programa, vestimenta, mias['adultos'], mias['regalos'], confirmar, pie])
 
 # ---------- coronas (tema de la base) → corazón en la portada y monograma R&R en los sellos ----------
 COR = 'M210 116C196 105 193 98 193 92C193 85 198 81 203 81C207 81 209 84 210 87C211 84 213 81 217 81C222 81 227 85 227 92C227 98 224 105 210 116Z'
@@ -150,6 +162,9 @@ cab = re.sub(r'<title>.*?</title>', '<title>Bodas de Papel · Rubén &amp; Regin
 cab = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Rubén y Regina te invitan a celebrar su primer aniversario. Domingo 10 de enero de 2027, Arequipa.">', cab)
 cab = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Nuestro Aniversario · Bodas de Papel · Rubén &amp; Regina">', cab)
 cab = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Domingo 10 de enero de 2027 · Abre tu invitación">', cab)
+SITIO = 'https://ruben-ludgardo-larico-lopez.vercel.app'
+cab, c = re.subn(r'(<meta property="og:image" content=")[^"]*"', lambda m: m.group(1) + SITIO + '/a/portada-og.jpg"', cab)
+assert c == 1, 'og:image'
 cab = re.sub(r'\.fx-[a-z]+-\d+\{[^}]*\}', '', cab)
 for a, b in {'d192d68e52e97bdb85e09e07087d2468.webp': 'lazo-quieto.webp', '5f3db68a8fa484e5d626c933cc4b0d73.webp': 'lazo-desata.webp', '86ca6db8fe728776d4360789e4caac66.jpg': 'lino.jpg'}.items():
     cab = cab.replace(a, b)
@@ -158,7 +173,7 @@ icono = ("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.
          + COR + "'/%3E%3C/svg%3E\">\n")
 cab = cab.replace('</head>', icono + '<style>' + css_fotos + '''
 body{font-variant-numeric:lining-nums}
-.titulo{margin:0;font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;color:#8C4C55;text-wrap:balance}
+.titulo{margin:0;font-weight:400;font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;color:#8C4C55;text-wrap:balance}
 .pareja{width:100%;max-width:330px;box-sizing:border-box;margin-top:12px;padding:20px 16px;border-radius:14px;background:rgba(252,247,242,.94);border:1px solid #E3BFBD;outline:1.5px dashed #C98F93;outline-offset:-6px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
 .pareja p{margin:0;font-size:20px;font-weight:600;line-height:1.3;color:#2F3A22}
 .pareja span[aria-hidden]{font-family:'Great Vibes',cursive;font-size:26px;line-height:1.1;color:#8C4C55}
@@ -171,6 +186,61 @@ body{font-variant-numeric:lining-nums}
 .tarjeta p{margin:0}.opcion{font-size:25px;font-weight:600;color:#2F3A22}.dato{font-size:27px;font-weight:600;letter-spacing:1px;color:#8C4C55;font-variant-numeric:lining-nums tabular-nums;user-select:all}
 .nota{font-size:16px;line-height:1.4;color:#4F5A3D}.qr{margin-top:16px;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(47,58,28,.18)}
 .enlace{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.crono{position:relative;padding:56px 14px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.lema{margin:2px 0 0;font-style:italic;font-size:17px;color:#5C6649}
+.crono ol{width:100%;position:relative;margin:0;padding:104px 0 74px;list-style:none}
+.hito{position:relative;height:114px}.hito:last-child{height:0}
+.hito .linea{position:absolute;left:50%;top:0;width:3px;height:100%;margin-left:-1.5px;background:#D6AE6B;transform:scaleY(0);transform-origin:0 0;transition:transform .9s ease-out .35s}
+.hito .rama{position:absolute;top:-1.5px;width:44px;height:3px;background:#D6AE6B;transform:scaleX(0);transition:transform .45s ease-out .3s}
+.hito.izq .rama{right:50%;transform-origin:100% 0}.hito.der .rama{left:50%;transform-origin:0 0}
+.hito .cora{position:absolute;left:50%;top:-12px;margin-left:-15px;transform:scale(0);z-index:1}
+.hito.vis .linea,.hito.vis .rama{transform:none}
+.hito.vis .cora{animation:brota .6s cubic-bezier(.3,1.5,.5,1) .1s both,late 2.4s ease-in-out 1.2s infinite}
+@keyframes brota{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes late{0%,30%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(1.03)}}
+.acto{position:absolute;top:18px;width:calc(50% - 48px);display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transition:opacity .7s ease .3s,transform .8s cubic-bezier(.2,.7,.2,1) .3s}
+.izq .acto{left:4px;transform:translateX(-26px)}.der .acto{right:4px;transform:translateX(26px)}
+.hito.vis .acto{opacity:1;transform:none}
+.acto strong{font-size:25px;font-weight:700;line-height:1.15;color:#2F3A22;white-space:nowrap}
+.acto em{font-size:20px;line-height:1.15;color:#46523A}
+.ico{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%)}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vis .c-iglesia{transform-origin:50% 100%;animation:campana 4s ease-in-out 1s infinite}
+@keyframes campana{0%,60%,100%{transform:none}10%,30%{transform:rotate(-2.4deg)}20%,40%{transform:rotate(2.4deg)}}
+.vis .c-sobre-corazon{transform-origin:50% 43%;animation:sube 2.4s ease-in-out 1s infinite}
+@keyframes sube{0%,100%{transform:scale(.88)}50%{transform:scale(1.14)}}
+.vis .c-pareja{transform-origin:62% 100%;animation:baila 3.6s ease-in-out 1s infinite}
+@keyframes baila{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+.vis .c-copa-izq,.vis .c-vino-izq{transform-origin:14% 100%;animation:choca-i 2.8s ease-in-out .8s infinite both}
+.vis .c-copa-der,.vis .c-vino-der{transform-origin:86% 100%;animation:choca-d 2.8s ease-in-out .8s infinite both}
+@keyframes choca-i{0%,60%,100%{transform:rotate(-7deg)}22%,34%{transform:none}}
+@keyframes choca-d{0%,60%,100%{transform:rotate(7deg)}22%,34%{transform:none}}
+.vis .c-chispas{transform-origin:50% 18%;animation:chispa 2.8s ease-out .8s infinite both}
+@keyframes chispa{0%,20%{opacity:0;transform:scale(.4)}32%{opacity:1;transform:scale(1.08)}55%{opacity:1;transform:scale(1.12)}75%,100%{opacity:0;transform:scale(1.2)}}
+.vis .c-tenedor{animation:cub-i 3s ease-in-out .9s infinite}.vis .c-cuchillo{animation:cub-d 3s ease-in-out .9s infinite}
+@keyframes cub-i{0%,100%{transform:none}50%{transform:translate(-3px,-5px) rotate(-4deg)}}
+@keyframes cub-d{0%,100%{transform:translate(0,-4px)}50%{transform:translate(3px,3px) rotate(4deg)}}
+.vis .c-microfono{transform-origin:22% 95%;animation:baila 1.9s ease-in-out .9s infinite}
+.vis .c-nota-1,.vis .c-nota-2,.vis .c-nota-3{animation:nota 2.6s ease-in-out .9s infinite both}.vis .c-nota-2{animation-delay:1.5s}.vis .c-nota-3{animation-delay:2.1s}
+@keyframes nota{0%{opacity:0;transform:translateY(9px)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}
+.vis .c-auto{transform-origin:50% 60%;animation:llega 1.3s cubic-bezier(.2,.8,.3,1) .4s both,rueda 1.1s ease-in-out 1.8s infinite}
+@keyframes llega{from{transform:scale(1.5) translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rueda{0%,100%{transform:none}25%{transform:translateY(-1.6px) rotate(-1.2deg)}75%{transform:translateY(-1.2px) rotate(1.2deg)}}
+.arco,.aviso{position:relative;margin:64px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;background:#FBF3F0;border:1px solid #DDAFB0}
+.arco{padding:58px 20px 34px;border-radius:170px 170px 12px 12px;outline:1px solid #DDAFB0;outline-offset:-7px}
+.aviso{margin:44px 24px 48px;padding:32px 22px 30px;border-radius:14px;outline:1.5px dashed #C98F93;outline-offset:-7px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
+.arco p:not(.titulo),.aviso p:not(.titulo){margin:10px 0 0;max-width:300px;font-size:20px;line-height:1.45;color:#3F4A30;text-wrap:pretty}
+.arco h3{margin:26px 0 0;font-family:Cinzel,serif;font-size:13px;font-weight:600;letter-spacing:2px;color:#4A5E33}
+.trajes{display:flex;align-items:flex-end;gap:34px;margin:22px 0 6px}
+.trajes svg{overflow:visible}.trajes .rev-izq svg{animation:porte 5s ease-in-out infinite alternate;transform-origin:50% 0}.trajes .rev-der svg{animation:porte 4.2s ease-in-out infinite alternate-reverse;transform-origin:50% 0}
+@keyframes porte{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+.trajes span{display:block;margin-top:8px;font-size:18px;font-style:italic;color:#46523A}
+.colores{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 26px;margin:16px 0 0;padding:0;list-style:none;font-size:17px;color:#46523A}
+.colores span{display:block;width:46px;height:46px;margin:0 auto 5px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 0 0 1px #C98F93,0 3px 7px rgba(47,58,28,.28)}
+.sello{position:relative;width:112px;height:112px;margin-bottom:14px}
+.sello svg{position:absolute;inset:0;animation:gira 40s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.sello b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:35px;font-weight:600;color:#36422A}
+@media (prefers-reduced-motion:reduce){.trajes svg,.sello svg{animation:none!important}.crono *{animation:none!important;transition:none!important}.hito .linea,.hito .rama,.hito .cora,.acto{transform:none!important;opacity:1}}
 </style>
 </head>''')
 

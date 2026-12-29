@@ -2,8 +2,8 @@
 // Cada invitado abre su enlace personal: /i/<N.º de la hoja>. La hoja de Google responde por el Apps Script
 // (google/apps-script.gs): así los celulares de los invitados no quedan a la vista de nadie.
 var CONFIG = {
-  fecha: '2027-01-10T11:45:00-05:00',
-  musica: '/a/musica.mp3',
+  fecha: '2027-01-10T11:30:00-05:00',
+  musica: '/a/perfect.mp3',
   // ▼▼ Pegar aquí la URL que da Google al implementar el Apps Script (termina en /exec) ▼▼
   api: ''
 };
@@ -47,7 +47,7 @@ class Component extends DCLogic {
     this.cargar();
     // Música: suena con el primer toque en cualquier parte (los navegadores no dejan antes) y solo una vez.
     const a = new Audio();
-    a.src = CONFIG.musica; a.loop = true; a.preload = 'auto'; a.volume = 0.8;
+    a.src = CONFIG.musica; a.loop = false; a.preload = 'auto'; a.volume = 0.8;
     a.addEventListener('play', () => this.setState({ sonando: true }));
     a.addEventListener('pause', () => this.setState({ sonando: false }));
     a.addEventListener('ended', () => { this.termino = true; this.setState({ sonando: false, termino: true }); });
@@ -132,7 +132,7 @@ class Component extends DCLogic {
     linea(nombre, 1215, x.font, '#FFFFFF');
     linea(lugares, 1285, "600 46px 'Cormorant Garamond', serif", '#F7F1E3');
     x.strokeStyle = 'rgba(235,201,199,.6)'; x.lineWidth = 3; x.setLineDash([12, 8]); x.beginPath(); x.moveTo(240, 1330); x.lineTo(840, 1330); x.stroke();
-    ['Domingo 10 de enero de 2027', '11:45 a. m. · Iglesia San Antonio Abad', 'Calle San Antonio 346, Miraflores, Arequipa', '2:00 p. m. · Inka Palace, Calle Puno 200'].forEach((l, i) =>
+    ['Domingo 10 de enero de 2027', '11:30 a. m. · Iglesia San Antonio Abad', 'Calle San Antonio 346, Miraflores, Arequipa', '2:00 p. m. · Inka Palace, Calle Puno 200'].forEach((l, i) =>
       linea(l, 1400 + i * 62, "600 42px 'Cormorant Garamond', serif", '#F7F1E3'));
     const a = document.createElement('a');
     a.download = 'Pase-Bodas-de-Papel.png'; a.href = c.toDataURL('image/png');
@@ -233,15 +233,6 @@ class Component extends DCLogic {
         this.tp = setTimeout(() => { this.setState({ puerta: 'abierta' }); try { window.scrollTo(0, 0); } catch (e) {} }, 5300);
       },
       noLlega: diff > 0, yaLlego: diff === 0,
-      cronograma: [
-        { hora: '11:45 A. M.', titulo: 'Ceremonia religiosa', detalle: 'Iglesia San Antonio Abad' },
-        { hora: '2:00 P. M.', titulo: 'Recepción social', detalle: 'Local de Eventos Inka Palace' },
-        { hora: '2:30 P. M.', titulo: 'Ceremonia', detalle: '' },
-        { hora: '3:00 P. M.', titulo: 'Brindis', detalle: '' },
-        { hora: '3:15 P. M.', titulo: 'Almuerzo', detalle: '' },
-        { hora: '4:00 P. M.', titulo: 'Inicia la fiesta', detalle: '' },
-        { hora: '10:00 P. M.', titulo: 'Despedida', detalle: '' }
-      ],
       esSi: esSi, esNo: !esSi, siStyle: opt(esSi), noStyle: opt(!esSi),
       elegirSi: () => this.setState({ asiste: 'si' }),
       elegirNo: () => this.setState({ asiste: 'no' }),
