@@ -130,6 +130,7 @@ vestimenta = mias['vestimenta'].replace('[[COLORES]]', bolitas).replace('[[FLORE
 
 confirmar = cambia(confirmar, 'background: rgba(200,214,172,0.3)', 'background: rgba(250,205,205,0.5)')
 confirmar = cambia(confirmar, 'en tu honor', 'para ti')
+confirmar = cambia(confirmar, 'Antes del {{limiteTexto}}', 'Hasta el {{limiteTexto}}')
 confirmar = cambia(confirmar, '¡Gracias, {{nombreCorto}}!', '¡Muchas gracias!')
 # la respuesta se envía una sola vez: sin botón para modificarla
 confirmar, c = re.subn(r'<button type="button" onClick="\{\{editar\}\}".*?</button>', '<p style="margin: 0; font-style: italic; font-size: 16px; color: #5C6649">Tu respuesta ya quedó registrada.</p>', confirmar, flags=re.S)
@@ -217,6 +218,7 @@ cab = cab.replace('</head>', icono + '<style>' + css_fotos + '''
 body{font-variant-numeric:lining-nums}
 #app>div>section,#app>div>footer{flex-shrink:0}
 html{-webkit-tap-highlight-color:transparent}button,a,.puerta,.lazo,.lazo *,.aviso{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,a{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,.ventana{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .lazo:focus,.abrir-lazo:focus{outline:none}.abrir-lazo:focus-visible span{outline:2px solid #B8954A;outline-offset:3px}
 .titulo{margin:0;font-weight:400;font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;color:#8C4C55;text-wrap:balance}
 .pareja{width:100%;max-width:330px;box-sizing:border-box;margin-top:12px;padding:20px 16px;border-radius:14px;background:rgba(252,247,242,.94);border:1px solid #E3BFBD;outline:1.5px dashed #C98F93;outline-offset:-6px;box-shadow:0 3px 10px rgba(47,58,28,.12)}

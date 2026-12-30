@@ -34,6 +34,53 @@ function mandar(datos) {
     .then(function (j) { if (!j.ok && j.error !== 'ya respondido') throw new Error(j.error || 'sin guardar'); return j; });
 }
 
+// Bajada automática: después del lazo la invitación baja sola y despacio.
+// Con un dedo (o el mouse) apretando la pantalla se queda quieta; al soltar, sigue. Al llegar al final termina.
+var BAJADA = { velocidad: 45, espera: 2500, alSoltar: 500, enFormulario: 8000 }; // px por segundo y milisegundos
+function bajarSola() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var raiz = document.documentElement, dedos = 0, mouse = false, pos = null, antes = 0, vivo = true;
+  var desde = performance.now() + BAJADA.espera, yVista = window.scrollY;
+  function pausa(ms) { pos = null; desde = Math.max(desde, performance.now() + ms); }
+  function enForm(t) { return !!(t && t.closest && t.closest('form')); }
+  function soltar(t) { pausa(enForm(t) ? BAJADA.enFormulario : BAJADA.alSoltar); }
+  function toque(e) {
+    dedos = e.touches.length; pos = null;
+    // Si la página redibuja lo que se está tocando, el aviso de soltar solo le llega a ese elemento.
+    if (e.type === 'touchstart') ['touchend', 'touchcancel'].forEach(function (n) { e.target.addEventListener(n, toque, { passive: true, once: true }); });
+    else if (!dedos) soltar(e.target);
+  }
+  var oye = [
+    [document, 'touchstart', toque], [document, 'touchend', toque], [document, 'touchcancel', toque],
+    [document, 'mousedown', function () { mouse = true; pos = null; }],
+    [window, 'mouseup', function (e) { if (mouse) { mouse = false; soltar(e.target); } }],
+    [window, 'blur', function () { mouse = false; }],
+    [window, 'wheel', function () { pausa(1500); }],
+    [document, 'keydown', function () { pausa(2500); }]
+  ];
+  oye.forEach(function (o) { o[0].addEventListener(o[1], o[2], { passive: true, capture: true }); });
+  // Mantener el dedo no debe abrir el menú de la foto: el celular lo tomaría como si se hubiera soltado.
+  document.addEventListener('contextmenu', function (e) { if (dedos && !(e.target.closest && e.target.closest('.ventana,input,textarea'))) e.preventDefault(); });
+  function paso(t) {
+    if (!vivo) return;
+    requestAnimationFrame(paso);
+    var dt = Math.min(50, t - antes), y = window.scrollY, foco = document.activeElement; antes = t;
+    var quieta = dedos || mouse || raiz.style.overflow === 'hidden' || (foco && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName));
+    if (quieta) { pos = null; yVista = y; return; }
+    if (pos === null) {
+      // Tras un deslizamiento se espera a que la pantalla termine de frenar.
+      if (Math.abs(y - yVista) > 0.5) { yVista = y; desde = Math.max(desde, performance.now() + 250); return; }
+      if (performance.now() < desde) return;
+      pos = y;
+    } else if (Math.abs(y - pos) > 3) { yVista = y; pausa(250); return; }
+    var fin = raiz.scrollHeight - window.innerHeight;
+    if (y >= fin - 2) { vivo = false; oye.forEach(function (o) { o[0].removeEventListener(o[1], o[2], { capture: true }); }); return; }
+    pos = Math.min(fin, pos + BAJADA.velocidad * dt / 1000);
+    window.scrollTo({ top: pos, left: 0, behavior: 'instant' }); yVista = window.scrollY;
+  }
+  requestAnimationFrame(paso);
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -239,7 +286,7 @@ class Component extends DCLogic {
         : 'No encontramos tu invitación. Revisa el enlace que te enviamos por WhatsApp.',
       preguntaAsiste: varios ? '¿NOS ACOMPAÑARÁN?' : '¿NOS ACOMPAÑARÁS?',
       textoSi: varios ? 'Sí, asistiremos' : 'Sí, asistiré', textoNo: varios ? 'No podremos ir' : 'No podré ir',
-      errorTexto: 'No pudimos enviar tu respuesta. Inténtalo de nuevo.', fechaLarga: 'Domingo 10 de enero de 2027', limiteTexto: '3 de enero', cuenta, chispas, regalos, avisoRegalo: s.avisoRegalo,
+      errorTexto: 'No pudimos enviar tu respuesta. Inténtalo de nuevo.', fechaLarga: 'Domingo 10 de enero de 2027', limiteTexto: '5 de enero', cuenta, chispas, regalos, avisoRegalo: s.avisoRegalo,
       calendarioUrl: EVENTO.url, calendarioDestino: EVENTO.destino,
       claseSobres: s.ventana ? 'abre' : '', regaloAbierto: s.ventana === 'abierta', regaloGuardado: s.regaloGuardado,
       puedeElegir: !!inv && !s.regaloGuardado, hayRegalo: !!s.regalo, textoRegalo: s.enviandoRegalo ? 'ENVIANDO…' : 'ENVIAR MI ELECCIÓN',
@@ -286,7 +333,7 @@ class Component extends DCLogic {
         this.setState({ puerta: 'abriendo' });
         this.marcarApertura();
         tocar();
-        this.tp = setTimeout(() => { this.setState({ puerta: 'abierta' }); try { window.scrollTo(0, 0); } catch (e) {} }, 5300);
+        this.tp = setTimeout(() => { this.setState({ puerta: 'abierta' }); try { window.scrollTo(0, 0); } catch (e) {} this.bajada = bajarSola(); }, 5300);
       },
       noLlega: diff > 0, yaLlego: diff === 0,
       esSi: esSi, esNo: !esSi, siStyle: opt(esSi), noStyle: opt(!esSi),

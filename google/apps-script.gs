@@ -143,7 +143,7 @@ function armarInvitados(h) {
   h.getRange(2, COL.enlace, FILAS, 1).setFormula('=IF(B2="";;"' + SITIO + '/i/"&A2)');
   h.getRange(2, COL.whatsapp, FILAS, 1).setFormula('=IF(B2="";;HYPERLINK("https://api.whatsapp.com/send?phone="&IF(LEN(H2)=9;"51";"")&H2&"&text="&ENCODEURL(' +
     '"¡Hola, "&TRIM(B2)&"! Con mucho cariño te invitamos a celebrar nuestro aniversario, Bodas de Papel, este domingo 10 de enero. ' +
-    'Abre tu invitación personal y confirma tu asistencia aquí: "&O2&" Por favor responde hasta el 3 de enero. Con amor, Rubén y Regina");"Enviar WhatsApp"))');
+    'Abre tu invitación personal y confirma tu asistencia aquí: "&O2&" Por favor responde hasta el 5 de enero. Con amor, Rubén y Regina");"Enviar WhatsApp"))');
   h.getRange(2, COL.respondio, FILAS, 1).setNumberFormat('dd/mm/yyyy hh:mm');
   h.getRange(2, COL.regaloEl, FILAS, 3).setNumberFormat('dd/mm/yyyy hh:mm');
   h.getRange(2, COL.celular, FILAS, 1).setNumberFormat('0');
