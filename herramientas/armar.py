@@ -130,7 +130,7 @@ vestimenta = mias['vestimenta'].replace('[[COLORES]]', bolitas).replace('[[FLORE
 
 confirmar = cambia(confirmar, 'background: rgba(200,214,172,0.3)', 'background: rgba(250,205,205,0.5)')
 confirmar = cambia(confirmar, 'en tu honor', 'para ti')
-confirmar = cambia(confirmar, 'Antes del {{limiteTexto}}', 'Hasta el {{limiteTexto}}')
+confirmar = cambia(confirmar, '<p style="margin: 0; font-style: italic; font-size: 16px; color: #46582F">Antes del {{limiteTexto}}</p>', '<p class="limite">Hasta el <b>{{limiteTexto}}</b></p>')
 confirmar = cambia(confirmar, '¡Gracias, {{nombreCorto}}!', '¡Muchas gracias!')
 # la respuesta se envía una sola vez: sin botón para modificarla
 confirmar, c = re.subn(r'<button type="button" onClick="\{\{editar\}\}".*?</button>', '<p style="margin: 0; font-style: italic; font-size: 16px; color: #5C6649">Tu respuesta ya quedó registrada.</p>', confirmar, flags=re.S)
@@ -220,6 +220,7 @@ body{font-variant-numeric:lining-nums}
 html{-webkit-tap-highlight-color:transparent}button,a,.puerta,.lazo,.lazo *,.aviso{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,a{touch-action:manipulation}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,.ventana{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .lazo:focus,.abrir-lazo:focus{outline:none}.abrir-lazo:focus-visible span{outline:2px solid #B8954A;outline-offset:3px}
+.limite{margin:10px 0 12px;padding:9px 24px 10px;border-radius:999px;background:#8C4C55;color:#FFF8F3;outline:1.5px dashed #EBC9C7;outline-offset:-5px;box-shadow:0 3px 10px rgba(140,76,85,.28);font-size:22px;line-height:1.2;font-weight:600}.limite b{font-weight:700}
 .titulo{margin:0;font-weight:400;font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;color:#8C4C55;text-wrap:balance}
 .pareja{width:100%;max-width:330px;box-sizing:border-box;margin-top:12px;padding:20px 16px;border-radius:14px;background:rgba(252,247,242,.94);border:1px solid #E3BFBD;outline:1.5px dashed #C98F93;outline-offset:-6px;box-shadow:0 3px 10px rgba(47,58,28,.12)}
 .pareja p{margin:0;font-size:20px;font-weight:600;line-height:1.3;color:#2F3A22}
